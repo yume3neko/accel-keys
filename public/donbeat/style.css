@@ -264,3 +264,12 @@ body.multi-course .game-footer{position:absolute!important;bottom:10px;left:10px
 body.multi-course #overlay{z-index:30;background:#15191bea;overflow:auto;padding:12px}body.multi-course #overlay p{margin:3px;font-size:13px}body.multi-course #judgmentOverlay{display:none}
 
 body.multi-course .game.has-mv .lane{background:transparent!important}body.multi-course #visualBpm{display:none!important}
+
+#volumeDialog{box-sizing:border-box;max-height:85dvh;overflow:auto}
+.hit-sound-settings{min-inline-size:0;margin:16px 0 0;border:1px solid #687180;border-radius:8px;padding:10px 12px}
+#volumeDialog .hit-sound-settings label{margin:8px 0}
+.hit-sound-settings select{width:100%;font:inherit;padding:6px;color:#eee;background:#1b2026}
+.hit-sound-settings details,.hit-sound-previews{margin-top:10px}
+.hit-sound-settings summary{cursor:pointer}
+.hit-sound-settings p{margin:8px 0;color:#c5d2df;font-size:.85em}
+.hit-sound-previews{display:flex;gap:8px;flex-wrap:wrap}

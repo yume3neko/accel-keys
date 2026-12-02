@@ -8,7 +8,22 @@ const names={Easy:'かんたん',Normal:'ふつう',Hard:'むずかしい',Oni:'
 var expandedSong=null,openSongFolder='official',songFolderTouched=false,openOfficialGenre=null;
 let musicGain,effectGain;
 function audio(){if(!audioContext)audioContext=new (window.AudioContext||window.webkitAudioContext)();if(!musicGain){musicGain=audioContext.createGain();effectGain=audioContext.createGain();musicGain.connect(audioContext.destination);effectGain.connect(audioContext.destination);applyVolumes()}return audioContext}
-function tone(type,when){const ac=audio(),osc=ac.createOscillator(),gain=ac.createGain();osc.type=type===1?'sine':'triangle';const t=when??ac.currentTime;osc.frequency.setValueAtTime(type===1?180:900,t);osc.frequency.exponentialRampToValueAtTime(type===1?55:250,t+.085);gain.gain.setValueAtTime(.23,t);gain.gain.exponentialRampToValueAtTime(.001,t+.12);osc.connect(gain).connect(effectGain);osc.start(t);osc.stop(t+.13)}
+function tone(type,when){
+ const ac=audio(),t=when??ac.currentTime,buffer=donbeatHitSounds.buffer(type);
+ if(buffer){
+  const hit=ac.createBufferSource(),level=ac.createGain();
+  hit.buffer=buffer;level.gain.value=.4;hit.connect(level).connect(effectGain);
+  hit.onended=()=>{hit.disconnect();level.disconnect()};
+  hit.start(t);return [hit,level];
+ }
+ const osc=ac.createOscillator(),gain=ac.createGain();
+ osc.type=type===1?'sine':'triangle';
+ osc.frequency.setValueAtTime(type===1?180:900,t);
+ osc.frequency.exponentialRampToValueAtTime(type===1?55:250,t+.085);
+ gain.gain.setValueAtTime(.23,t);gain.gain.exponentialRampToValueAtTime(.001,t+.12);
+ osc.connect(gain).connect(effectGain);osc.start(t);osc.stop(t+.13);
+ return [osc,gain];
+}
 function judgmentOffsetSeconds(){return Number($('offset').value||0)/1000*activeSongRate}
 function time(){return state==='playing'?(audioContext.currentTime-startAt)*activeSongRate:pausedTime}
 function stopAudio(){stopMedleyAudio();clearAutoPads();stopMV();if(source){try{source.stop()}catch{}source=null}}
@@ -51,6 +66,7 @@ async function start(options={}){
  try{
   if(!options.seamless){await enterPlayFullscreen();await waitForLandscape()}
   await resumePromise;
+  await donbeatHitSounds.ready;
   if(normalStart){const p=$('overlay').querySelector('p');if(p)p.textContent='音源・MV・spinnerを読み込んでいます…';$('status').textContent='音源・MV・spinnerを読み込み中…'}
   if(!demoMode&&!danRun&&!audioBuffer)await preparePlaybackAssets(chart);
  }catch(e){
@@ -322,7 +338,8 @@ function soulNoteCount(){return Math.max(1,danRun?danRun.config.songs.reduce((su
 
 function applyVolumes(){const music=Number($('musicVolume').value||0),effects=Number($('effectVolume').value||0);if(musicGain)musicGain.gain.value=music/100;if(effectGain)effectGain.gain.value=effects/100;$('musicVolumeValue').textContent=music+'%';$('effectVolumeValue').textContent=effects+'%';}
 $('musicVolume').oninput=applyVolumes;$('effectVolume').oninput=applyVolumes;
-$('volumeOpen').onclick=()=>$('volumeDialog').showModal();$('volumeClose').onclick=()=>$('volumeDialog').close();applyVolumes();
+$('volumeOpen').onclick=$('hitSoundSettingsOpen').onclick=()=>$('volumeDialog').showModal();$('volumeClose').onclick=()=>$('volumeDialog').close();applyVolumes();
+const donbeatHitSounds=initDonbeatHitSounds($,audio,tone);
 
 
 function attachSpinners(list,files){

@@ -185,7 +185,7 @@ async function playMedleyPreview(){
    if(!s.buffer)continue;const begin=Math.max(start,s.start,s.shift),finish=Math.min(end,s.end,s.shift+s.buffer.duration);if(finish<=begin)continue;
    const node=audio().createBufferSource();node.buffer=s.buffer;node.connect(medleyPreviewGain);node.start(medleyPreviewEpoch+begin-start,begin-s.shift,finish-begin);medleyPreviewNodes.push(node);
   }
-  scheduleMedleyAutoNotes(audio(),ed.built.chart.notes,start,end);
+  scheduleMedleyAutoNotes(ed.built.chart.notes,start,end);
   medleyEditorMessage('オート固定 · 面で小節調整 / ふちで曲を切り替え');
   const frame=()=>{if(!medleyPreviewPlaying)return;const t=start+audio().currentTime-medleyPreviewEpoch;medleyPreviewCursor=Math.max(start,t);drawMedleyPreview(medleyPreviewCursor);if(t>=end){const repeat=true;stopMedleyPreview();if(repeat)playMedleyPreview();else medleyEditorMessage('試聴終了');return}medleyPreviewFrame=requestAnimationFrame(frame)};frame();
  }catch(e){if(token===medleyPreviewToken){stopMedleyPreview();medleyEditorMessage('試聴できません：'+e.message)}}
@@ -195,12 +195,11 @@ function commitMedleyEdits(){
  if(pendingDan!==ed.owner){medleyEditorMessage('段位が変更されました。調整画面を開き直してください。');return false}
  pendingDan.config=JSON.parse(JSON.stringify(ed.draft));refreshDanSongs();medleyEditorMessage('現在の段位に適用しました。次回用には.danを保存してください。');return true;
 }
-function scheduleMedleyAutoNotes(ac,notes,start,end){
+function scheduleMedleyAutoNotes(notes,start,end){
  for(const n of notes){
   if(n.type<1||n.type>4||n.time<start||n.time>=end)continue;
-  const when=medleyPreviewEpoch+n.time-start,type=n.type===1||n.type===3?1:2,osc=ac.createOscillator(),gain=ac.createGain();
-  osc.type=type===1?'sine':'triangle';osc.frequency.setValueAtTime(type===1?180:900,when);osc.frequency.exponentialRampToValueAtTime(type===1?55:250,when+.085);
-  gain.gain.setValueAtTime(.23,when);gain.gain.exponentialRampToValueAtTime(.001,when+.12);osc.connect(gain);gain.connect(effectGain);osc.start(when);osc.stop(when+.13);medleyPreviewNodes.push(osc,gain);
+  const when=medleyPreviewEpoch+n.time-start,type=n.type===1||n.type===3?1:2;
+  medleyPreviewNodes.push(...tone(type,when));
  }
 }
 async function beginMedleyEditorPlayback(){

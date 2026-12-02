@@ -239,7 +239,7 @@ function engineFunction(name){const code=read('app.js'),at=code.search(new RegEx
 function engine(c){
  vm.runInContext(`
  let state='ready',loading=false,importing=false,raf=0,auto=false,demoMode=false,practiceTarget=null,judgeFrom=-Infinity,pauseResumeUntil=-Infinity,pausedTime=0,feedback='',feedbackAt=0,beatIndex=0,audioBuffer=null,playbackVisualChart=null,branchChoices=[],branchScoreLog=[],branchRollLog=[],branchTransitions=[];
- const AUTO_ROLL_HZ=30,AUTO_BALLOON_MAX_HZ=60;
+ const AUTO_ROLL_HZ=30,AUTO_BALLOON_MAX_HZ=60,donbeatHitSounds={ready:Promise.resolve()};
  const nodes=new Map();function $(id){if(!nodes.has(id))nodes.set(id,{value:id==='musicSpeed'?'1':'0',style:{},classList:{add(){},remove(){},toggle(){}},replaceChildren(){},append(){},setAttribute(){}});return nodes.get(id)}
  const document={body:{classList:{add(){},remove(){},toggle(){}}}},audioContext={currentTime:0,state:'running'},musicGain={};function audio(){return {...audioContext,resume:()=>Promise.resolve(),createBufferSource:()=>({playbackRate:{value:1},connect(){},start(){},stop(){},disconnect(){}})}}
  function cancelAnimationFrame(){}function requestAnimationFrame(){return 1}function desktopPlayMode(){return true}function updateDesktopPlayInfo(){}function clearScoreGains(){}function resetDummyPlayback(){}function resetHibiki(){}function setPauseIcon(){}function resize(){}function draw(){}function update(){}function updateDanHUD(){}function updateBranchRoute(){}function updateDummyPlayback(){}function pulseAutoPad(){}function tone(){}function showScoreGain(){}function stopAudio(){stopMedleyAudio()}function scheduleAudio(t){stopAudio();scheduleMedleyAudio(t)}function playbackAssetsAvailable(){return true}
@@ -391,7 +391,7 @@ test('stopping a preview disposes every source and its gain before the next repe
  assert.equal(vm.runInContext("songCategory({serverEntry:{category:'official'}})",c),'official');
  });
  test('fixed auto preview schedules only normal notes inside the preview interval',()=>{
- const c=env();const starts=[];c.effectGain={};c.ac={createOscillator:()=>({frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},start:t=>starts.push(t),stop(){}}),createGain:()=>({gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}})};
- vm.runInContext('medleyPreviewEpoch=10;scheduleMedleyAutoNotes(ac,[{time:0,type:1},{time:1,type:2},{time:2,type:3},{time:1.5,type:5}],1,2)',c);
- assert.deepEqual(starts,[10]);assert.equal(vm.runInContext('medleyPreviewNodes.length',c),2);
+ const c=env();const starts=[];c.tone=(type,when)=>{starts.push([type,when]);return [{},{}]};
+ vm.runInContext('medleyPreviewEpoch=10;scheduleMedleyAutoNotes([{time:0,type:1},{time:1,type:2},{time:2,type:3},{time:1.5,type:5}],1,2)',c);
+ assert.deepEqual(starts,[[2,10]]);assert.equal(vm.runInContext('medleyPreviewNodes.length',c),2);
  });

@@ -218,10 +218,7 @@ function loop(){
  $('status').textContent=danLeadInActive(t)?'前曲の最後3秒 · 切り替わりから演奏':resumeLead?'2小節巻き戻し中 · 判定なし':danRun?.failed?'不合格確定 · この曲の終了まで演奏できます':!auto&&t-adjust<judgeFrom?'助走中 · 判定なし → '+judgeFrom.toFixed(2)+'秒から':auto?'オートプレイ中':practiceTarget===null?'演奏中':'途中から演奏中';
  draw();if(t>songDuration()){finish();return}raf=requestAnimationFrame(loop)
 }
-var desktopLane=null;
-function resize(){const r=medleyPerformanceActive()?{width:canvas.clientWidth,height:canvas.clientHeight}:canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);width=r.width;height=r.height;
- desktopLane=desktopPlayMode()&&width>0?{target:window.innerWidth*.32-(r.left??canvas.getBoundingClientRect().left),radius:window.innerWidth*.026}:null;
- canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+function resize(){const r=medleyPerformanceActive()?{width:canvas.clientWidth,height:canvas.clientHeight}:canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);width=r.width;height=r.height;canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
 function isGogoTime(c,t){const events=c.gogoEvents||[];let lo=0,hi=events.length;while(lo<hi){const mid=(lo+hi)>>1;if(events[mid].time<=t)lo=mid+1;else hi=mid}return lo>0&&events[lo-1].active;}
 function currentSongTitle(){
  const meta=chart?.meta||{},course=String(meta.COURSE??'Oni'),key={easy:'Easy',normal:'Normal',hard:'Hard',oni:'Oni',edit:'Edit'}[course.toLowerCase()]||course;
@@ -250,17 +247,10 @@ function drawRhythmNote(n,noteY,position,endPosition,t,r,target,fade,alpha=1){
  if(n.type===9)ctx.fillText(t>=n.time?String(Math.max(0,(n.required||0)-(n.hits||0))):'連',x,noteY);
 }
 // A landscape phone with 845 CSS px and a target at 125 px shows 3 s at BPM 120.
-function laneTargetX(fallback=width<600?76:125){
- if(typeof desktopLane==='undefined'||!desktopLane)return fallback;
- return Math.max(Math.min(fallback,width*.32),Math.min(width*.45,desktopLane.target));
-}
-function laneRadius(h,base){
- return typeof desktopLane!=='undefined'&&desktopLane?Math.min(desktopLane.radius,h*.32):base;
-}
 function lanePixelsPerSecond(laneWidth,targetX){
  return Math.max(0,laneWidth-targetX)/3;
 }
-function drawGame(preview=false){if(!preview){updateCurrentSongTitle();updateHibiki();updateAutoPads();syncMV();updateProgress();}const t=time(),fade=applyChartFade(t),y=height*.5,target=laneTargetX(),speed=Number($('speed').value)*lanePixelsPerSecond(width,target),r=laneRadius(height,Math.min(26,height*.19));updateVisualBpm(t,fade.lane);ctx.globalAlpha=fade.lane;ctx.clearRect(0,0,width,height);ctx.fillStyle=chart.videoFile?'#171b2044':'#171b20';ctx.fillRect(0,y-r-20,width,2*r+40);if(isGogoTime(chart,t)){const glow=ctx.createLinearGradient(0,0,width,0);glow.addColorStop(0,'rgba(240,120,40,0.35)');glow.addColorStop(1,'rgba(240,120,40,0)');ctx.fillStyle=glow;ctx.fillRect(0,y-r-20,width,2*r+40)}drawBranchLaneShade(t,y,r,fade.lane);ctx.strokeStyle='#333940';ctx.lineWidth=1;for(let i of [-1,1]){ctx.beginPath();ctx.moveTo(0,y+i*(r+20));ctx.lineTo(width,y+i*(r+20));ctx.stroke()}ctx.fillStyle='#f8c2590c';ctx.fillRect(0,0,target+40,height);const pos=n=>target+(medleyActive()?medleyDistance(n,t):chart.visual?malodyDistance(chart,n.time,n.scroll)-malodyDistance(chart,t,n.scroll):(n.time-t)*(n.bpm/120)*n.scroll)*speed;for(const b of chart.bars){if(danLeadInActive(t))continue;const x=pos(b);if(x<0||x>width)continue;ctx.strokeStyle='#ffffff20';ctx.beginPath();ctx.moveTo(x,y-r-18);ctx.lineTo(x,y+r+18);ctx.stroke()}ctx.strokeStyle='#dbd3bd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(target,y,r+8,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#d6c9a05c';ctx.lineWidth=1;ctx.beginPath();ctx.arc(target,y,r+14,0,Math.PI*2);ctx.stroke();const drawBranchNote=(n,noteY,position,endPosition,alpha=1)=>drawRhythmNote(n,noteY,position,endPosition,t,r,target,fade,alpha);
+function drawGame(preview=false){if(!preview){updateCurrentSongTitle();updateHibiki();updateAutoPads();syncMV();updateProgress();}const t=time(),fade=applyChartFade(t),y=height*.5,target=width<600?76:125,speed=Number($('speed').value)*lanePixelsPerSecond(width,target),r=Math.min(26,height*.19);updateVisualBpm(t,fade.lane);ctx.globalAlpha=fade.lane;ctx.clearRect(0,0,width,height);ctx.fillStyle=chart.videoFile?'#171b2044':'#171b20';ctx.fillRect(0,y-r-20,width,2*r+40);if(isGogoTime(chart,t)){const glow=ctx.createLinearGradient(0,0,width,0);glow.addColorStop(0,'rgba(240,120,40,0.35)');glow.addColorStop(1,'rgba(240,120,40,0)');ctx.fillStyle=glow;ctx.fillRect(0,y-r-20,width,2*r+40)}drawBranchLaneShade(t,y,r,fade.lane);ctx.strokeStyle='#333940';ctx.lineWidth=1;for(let i of [-1,1]){ctx.beginPath();ctx.moveTo(0,y+i*(r+20));ctx.lineTo(width,y+i*(r+20));ctx.stroke()}ctx.fillStyle='#f8c2590c';ctx.fillRect(0,0,target+40,height);const pos=n=>target+(medleyActive()?medleyDistance(n,t):chart.visual?malodyDistance(chart,n.time,n.scroll)-malodyDistance(chart,t,n.scroll):(n.time-t)*(n.bpm/120)*n.scroll)*speed;for(const b of chart.bars){if(danLeadInActive(t))continue;const x=pos(b);if(x<0||x>width)continue;ctx.strokeStyle='#ffffff20';ctx.beginPath();ctx.moveTo(x,y-r-18);ctx.lineTo(x,y+r+18);ctx.stroke()}ctx.strokeStyle='#dbd3bd';ctx.lineWidth=3;ctx.beginPath();ctx.arc(target,y,r+8,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#d6c9a05c';ctx.lineWidth=1;ctx.beginPath();ctx.arc(target,y,r+14,0,Math.PI*2);ctx.stroke();const drawBranchNote=(n,noteY,position,endPosition,alpha=1)=>drawRhythmNote(n,noteY,position,endPosition,t,r,target,fade,alpha);
 const visibleNotes=preview?[...notes,...(chart.dummyNotes||[])].sort((a,b)=>a.time-b.time):renderNotes();
 for(let i=visibleNotes.length-1;i>=0;i--){
  const n=visibleNotes[i],noteY=branchNoteY(t,n,y,2*r+40,false);

@@ -30,7 +30,7 @@ function loopMultiCourse(){
 }
 function multiVisualLabel(c,t){return visualBpmLabel(c,t)}
 function drawMultiCourse(){
- const t=time(),rows=multiRun.lanes.length,rowHeight=height/rows,info=Math.min(180,width*.22),target=info+Math.min(70,(width-info)*.12),speed=(Number($('speed').value)||1)*240;
+ const t=time(),rows=multiRun.lanes.length,rowHeight=height/rows,info=Math.min(180,width*.22),target=info+Math.min(70,(width-info)*.12),speed=(Number($('speed').value)||1)*lanePixelsPerSecond(width,target);
  ctx.clearRect(0,0,width,height);
  multiRun.lanes.forEach((lane,i)=>{
   const c=lane.chart,top=i*rowHeight,y=top+rowHeight*.53,r=Math.min(24,rowHeight*.21),colors=['#ce5946','#77a948','#4788b5','#995ba8','#735db5'];

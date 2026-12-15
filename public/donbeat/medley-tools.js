@@ -145,7 +145,7 @@ function drawMedleyPreview(cursor=null){
   danRun={index:s.index,config:{songs:ed.entries,conditions:[]},medley:ed.built};state='ready';pausedTime=t;auto=false;feedback='';pauseResumeUntil=-Infinity;
   drawGame(true);
   const targetX=width<600?76:125,joinNote={time:join,bpm:ed.built.segments[ed.index+1].original.bpm||120,scroll:1,medleyIndex:ed.index+1};
-  const x=targetX+medleyDistance(joinNote,t)*Number(document.getElementById('speed').value)*240;
+  const x=targetX+medleyDistance(joinNote,t)*Number(document.getElementById('speed').value)*lanePixelsPerSecond(width,targetX);
   ctx.globalAlpha=1;ctx.strokeStyle='#ffd565';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();
   ctx.fillStyle='#ffd565';ctx.font='bold 14px sans-serif';ctx.textAlign='left';ctx.fillText('曲の切り替え',Math.max(6,Math.min(width-110,x+6)),20);
  }finally{({chart,notes,danRun,state,pausedTime,auto,feedback,pauseResumeUntil}=old);}

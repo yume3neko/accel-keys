@@ -30,10 +30,10 @@ function loopMultiCourse(){
 }
 function multiVisualLabel(c,t){return visualBpmLabel(c,t)}
 function drawMultiCourse(){
- const t=time(),rows=multiRun.lanes.length,rowHeight=height/rows,info=Math.min(180,width*.22),target=info+Math.min(70,(width-info)*.12),speed=(Number($('speed').value)||1)*lanePixelsPerSecond(width,target);
+ const t=time(),rows=multiRun.lanes.length,rowHeight=height/rows,info=Math.min(180,width*.22),target=laneTargetX(info+Math.min(70,(width-info)*.12)),speed=(Number($('speed').value)||1)*lanePixelsPerSecond(width,target);
  ctx.clearRect(0,0,width,height);
  multiRun.lanes.forEach((lane,i)=>{
-  const c=lane.chart,top=i*rowHeight,y=top+rowHeight*.53,r=Math.min(24,rowHeight*.21),colors=['#ce5946','#77a948','#4788b5','#995ba8','#735db5'];
+  const c=lane.chart,top=i*rowHeight,y=top+rowHeight*.53,r=laneRadius(rowHeight,Math.min(24,rowHeight*.21)),colors=['#ce5946','#77a948','#4788b5','#995ba8','#735db5'];
   ctx.save();ctx.beginPath();ctx.rect(0,top,width,rowHeight);ctx.clip();
   const mvActive=chart._mvEnabled!==false&&!!chart.videoFile;
   ctx.fillStyle=isGogoTime(c,t)?(mvActive?'#59332766':'#593327'):(mvActive?'#191d2244':(i%2?'#20242a':'#191d22'));ctx.fillRect(0,top,width,rowHeight);

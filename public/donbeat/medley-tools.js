@@ -144,7 +144,7 @@ function drawMedleyPreview(cursor=null){
   chart={...ed.built.chart,meta:{...s.original.meta},videoFile:null,spinnerFile:null,_fadeEnabled:false};notes=chart.notes;
   danRun={index:s.index,config:{songs:ed.entries,conditions:[]},medley:ed.built};state='ready';pausedTime=t;auto=false;feedback='';pauseResumeUntil=-Infinity;
   drawGame(true);
-  const targetX=width<600?76:125,joinNote={time:join,bpm:ed.built.segments[ed.index+1].original.bpm||120,scroll:1,medleyIndex:ed.index+1};
+  const targetX=controls.x(width,width<600?76:125),joinNote={time:join,bpm:ed.built.segments[ed.index+1].original.bpm||120,scroll:1,medleyIndex:ed.index+1};
   const x=targetX+medleyDistance(joinNote,t)*Number(document.getElementById('speed').value)*lanePixelsPerSecond(width,targetX);
   ctx.globalAlpha=1;ctx.strokeStyle='#ffd565';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();
   ctx.fillStyle='#ffd565';ctx.font='bold 14px sans-serif';ctx.textAlign='left';ctx.fillText('曲の切り替え',Math.max(6,Math.min(width-110,x+6)),20);
@@ -228,7 +228,7 @@ function initMedleyTools(){
  document.querySelectorAll('[data-seam-nudge]').forEach(button=>button.onclick=()=>{const [side,amount]=button.dataset.seamNudge.split(':'),input=document.getElementById(side==='end'?'medleyEnd':'medleyFrom');input.value=String(Number(input.value)+Number(amount));change()});
  document.getElementById('medleyAdjustSide').onchange=()=>drawMedleyPreview(medleyPreviewCursor);
  document.getElementById('medleyPerformance').addEventListener('pointerdown',event=>{const button=event.target.closest('[data-hit]');if(!button||!medleyPerformanceActive())return;event.preventDefault();event.stopImmediatePropagation();handleMedleyPad([...document.querySelectorAll('.pads [data-hit]')].indexOf(button));},true);
- window.addEventListener('keydown',event=>{if(!medleyPerformanceActive()||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;if(event.key==='Escape'||event.key===' '){event.preventDefault();event.stopImmediatePropagation();if(!document.getElementById('medleyPause').open)openMedleyPause();return;}const index=['d','f','j','k'].indexOf(event.key.toLowerCase());if(index<0)return;event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)handleMedleyPad(index);});
+ window.addEventListener('keydown',event=>{if(!medleyPerformanceActive()||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;if(event.key==='Escape'||event.key===' '){event.preventDefault();event.stopImmediatePropagation();if(!document.getElementById('medleyPause').open)openMedleyPause();return;}const index=controls.index(event);if(index<0)return;event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)handleMedleyPad(index);});
  document.getElementById('medleyPreviewPlay').onclick=playMedleyPreview;
  document.getElementById('medleyPreviewStop').onclick=()=>{stopMedleyPreview();drawMedleyPreview();medleyEditorMessage('停止しました。')};
  document.getElementById('medleyApply').onclick=commitMedleyEdits;
